@@ -20,5 +20,7 @@
 #include <mtHashmap.h>
 #include <mtNumberObject.h>
 #include <mtModule.h>
+#include <mtCFunction.h>
+#include <mtUtilities.h>
 
 #endif // Mint_h

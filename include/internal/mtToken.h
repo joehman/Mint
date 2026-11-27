@@ -4,6 +4,11 @@
 
 #include "mtUtilities.h"
 
+// Example usage:
+// printf("Unexpected token " mtTokenFmt "\n", mtTokenArgs(token))
+#define mtTokenFmt "%.*s"
+#define mtTokenArgs(token) (int)(token).size, (token).string
+
 enum TokenType {
     TokenType_Ignore,
     TokenType_NullTerminator,   
