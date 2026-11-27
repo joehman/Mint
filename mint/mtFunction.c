@@ -115,6 +115,8 @@ struct mtObject* interpretFunctionCall(struct ASTNode* node, struct mtScope* sco
     {
         foundFunc = true;
         interpretCFunctionCall(cFunc, node, scope);  
+    } else {
+        interpreterError(node, "Failed to find function %s", tokenStr);
     }
     
     return NULL;

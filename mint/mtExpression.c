@@ -79,19 +79,18 @@ struct mtObject* interpretDecimal(struct ASTNode* node)
 struct mtObject* interpretIdentifier(struct ASTNode* node, struct mtScope* scope, bool* wasIdentifier)
 {
     *wasIdentifier = false;
-    if (node->token.type == TokenType_Identifier)
-    {
-        *wasIdentifier = true; 
-        struct mtObject* out = NULL;
-        
-        char str[node->token.size];
-        mtGetTokenString(node->token, (char*)&str, node->token.size); 
-       
-        out = mtGetObjectFromScope(scope, str); 
+    if (node->token.type != TokenType_Identifier)
+        return NULL;
 
-        return out;
-    }
-    return NULL;
+    *wasIdentifier = true; 
+    struct mtObject* out = NULL;
+    
+    char str[node->token.size];
+    mtGetTokenString(node->token, (char*)&str, node->token.size); 
+   
+    out = mtGetObjectFromScope(scope, str); 
+    return out;
+
 }
 
 // doesn't interpret identifiers 
@@ -134,7 +133,6 @@ struct mtObject* interpretExpression(struct ASTNode* node, struct mtScope* scope
     {
         return out;
     }
-
 
     struct mtObject* left = interpretExpression(node->children[0], scope);
     struct mtObject* right = interpretExpression(node->children[1], scope);
