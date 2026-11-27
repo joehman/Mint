@@ -8,6 +8,7 @@
 #include "mtFunction.h"
 #include "mtIfStatement.h"
 #include "mtImport.h"
+#include "mtInterpreterError.h"
 
 void interpretBlock(struct ASTNode* node, struct mtScope* parent)
 {
@@ -45,6 +46,10 @@ void interpretBlock(struct ASTNode* node, struct mtScope* parent)
                 interpretExpression(currentNode, scope); 
                 break;
             
+            case NodeType_Identifier:
+                if (!interpretExpression(currentNode, scope))
+                    interpreterError(currentNode, "Unrecognized identifier " mtTokenFmt, 
+                            mtTokenArgs(currentNode->token));
             default:
                 break;
         }
