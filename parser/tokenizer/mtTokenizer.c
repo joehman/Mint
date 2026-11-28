@@ -57,86 +57,38 @@ void mtTokenizerSetTokenType(struct Token* token, struct TokenTypeRules rules)
     
     if (token->size == 1)
     {
-        char character = token->string[0];
 
-        if (character == rules.endStatementChar)
-        {
-            token->type = TokenType_EndOfStatement;
-            return;
-        }
+#define check(token, character, newType) \
+        if (((token)->string[0]) == (character)) \
+            (token)->type = newType; return;
 
-        if (character == rules.endOfFileChar)
-        {
-            token->type = TokenType_NullTerminator;
-            return;
-        }
-      
-        if (character == rules.commaChar)
-        {
-            token->type = TokenType_Comma;
-            return;
-        }
-
-        if (character == rules.leftParentheses)
-        {
-            token->type = TokenType_LeftParentheses;
-            return;
-        } else if (character == rules.rightParentheses)
-        {
-            token->type = TokenType_RightParentheses;
-            return;
-        }
+        check(token, rules.endStatementChar,    TokenType_EndOfStatement    );
+        check(token, rules.endOfFileChar,       TokenType_NullTerminator    );
+        check(token, rules.commaChar,           TokenType_Comma             );
+        check(token, rules.leftParentheses,     TokenType_LeftParentheses   );
+        check(token, rules.rightParentheses,    TokenType_RightParentheses  );
         
         //check for the operators.
-        char operators[] = {
-            rules.additionChar, 
-            rules.subtractionChar, 
-            rules.multiplicationChar, 
-            rules.divisionChar, 
-            rules.assignChar,
-            rules.greaterThanChar,
-            rules.lesserThanChar,
-            rules.exclamationChar
-        };
-        enum TokenType operatorTypes[] = { // same order as above
-            TokenType_OperatorAddition,
-            TokenType_OperatorSubtraction,
-            TokenType_OperatorMultiplication,
-            TokenType_OperatorDivision,
-            TokenType_OperatorAssign,
-            TokenType_OperatorGreaterThan,
-            TokenType_OperatorLesserThan,
-            TokenType_ExclamationMark
-        };
-
-        int operatorIndex = mtWhichOf(character, &operators[0], mtArraySize(operators));
-        if (operatorIndex != mtFail)
-        {
-            token->type = operatorTypes[operatorIndex];
-            return;
-        }
+        check(token, rules.additionChar,        TokenType_OperatorAddition          )
+        check(token, rules.subtractionChar,     TokenType_OperatorSubtraction       )
+        check(token, rules.multiplicationChar,  TokenType_OperatorMultiplication    )
+        check(token, rules.divisionChar,        TokenType_OperatorDivision          )
+        check(token, rules.assignChar,          TokenType_OperatorAssign            )
+        check(token, rules.greaterThanChar,     TokenType_OperatorGreaterThan       )
+        check(token, rules.lesserThanChar,      TokenType_OperatorLesserThan        )
+        check(token, rules.exclamationChar,     TokenType_ExclamationMark           )
     }
 
-    if (mtTokenCmp(*token, mtCreateStringToken(rules.functionKeyword)) == 0)
-    {
-        token->type = TokenType_FunctionKeyword;
-        return;
+#define cmptoken(token, keyword, newType) \
+    if (mtTokenCmp(*(token), mtCreateStringToken((keyword)))) { \
+        (token)->type = (newType); \
+        return; \
     }
-    if (mtTokenCmp(*token, mtCreateStringToken(rules.endKeyword)) == 0)
-    {
-        token->type = TokenType_EndKeyword;
-        return;
-    }
-    if (mtTokenCmp(*token, mtCreateStringToken(rules.ifKeyword)) == 0)
-    {
-        token->type = TokenType_IfKeyword;
-        return;
-    }
-    if (mtTokenCmp(*token, mtCreateStringToken(rules.importKeyword)) == 0)
-    {
-        token->type = TokenType_ImportKeyword;
-        return;
-    }
+
+    cmptoken(token, rules.functionKeyword, TokenType_FunctionKeyword);
+    cmptoken(token, rules.endKeyword, TokenType_EndKeyword);
+    cmptoken(token, rules.ifKeyword, TokenType_IfKeyword);
+    cmptoken(token, rules.importKeyword, TokenType_ImportKeyword);
 
     bool isIntegerLiteral = mtOnlyOfN(token->string, token->size, (char*)&rules.numbers[0], 10);
     if (isIntegerLiteral)
@@ -191,7 +143,6 @@ mtTokenizerStateAdvance(state, token);
 
 void mtTokenizerFindToken(struct TokenizerState* state, char* separators, size_t separatorCount)
 {
-
     struct Token* token = &state->tokens[state->currentToken];
     token->string = state->position;
 
