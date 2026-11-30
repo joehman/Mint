@@ -9,37 +9,45 @@
 #define mtTokenFmt "%.*s"
 #define mtTokenArgs(token) (int)(token).size, (token).string
 
+#define TOKEN_TYPES(X)  \
+    X(TokenType_Ignore) \
+    X(TokenType_NullTerminator   ) \
+    X(TokenType_EndOfStatement)    \
+    X(TokenType_Identifier)    \
+    X(TokenType_IntegerLiteral   ) \
+    X(TokenType_DecimalLiteral  )  \
+    X(TokenType_QuotationMark) \
+    X(TokenType_String )   \
+    X(TokenType_OperatorAssign        )    \
+    X(TokenType_OperatorAddition      )    \
+    X(TokenType_OperatorSubtraction   )    \
+    X(TokenType_OperatorDivision      )    \
+    X(TokenType_OperatorMultiplication)    \
+    X(TokenType_OperatorGreaterThan)   \
+    X(TokenType_OperatorLesserThan)    \
+    X(TokenType_ExclamationMark)   \
+    X(TokenType_LeftParentheses)   \
+    X(TokenType_RightParentheses)  \
+    X(TokenType_LeftBracket)   \
+    X(TokenType_RightBracket)  \
+    X(TokenType_Comma) \
+    X(TokenType_FunctionKeyword)   \
+    X(TokenType_EndKeyword)    \
+    X(TokenType_IfKeyword) \
+    X(TokenType_ImportKeyword)
+
+
+#define X(type) type,
 enum TokenType {
-    TokenType_Ignore,
-    TokenType_NullTerminator,   
-    TokenType_EndOfStatement,
-
-    TokenType_Identifier,
-
-    TokenType_IntegerLiteral,   
-    TokenType_DecimalLiteral,  
-
-    TokenType_OperatorAssign,        
-    TokenType_OperatorAddition,      
-    TokenType_OperatorSubtraction,   
-    TokenType_OperatorDivision,      
-    TokenType_OperatorMultiplication,
-    TokenType_OperatorGreaterThan,
-    TokenType_OperatorLesserThan,
-    
-    TokenType_ExclamationMark,
-
-    TokenType_LeftParentheses,
-    TokenType_RightParentheses,
-    TokenType_LeftBracket,
-    TokenType_RightBracket,
-    TokenType_Comma,
-
-    TokenType_FunctionKeyword,
-    TokenType_EndKeyword,
-    TokenType_IfKeyword,
-    TokenType_ImportKeyword
+    TOKEN_TYPES(X)
 };
+#undef X
+
+#define X(type) (#type),
+static const char* tokenTypeStrings[] = {
+    TOKEN_TYPES(X)
+};
+#undef X
 
 struct Token {
     enum TokenType type;
@@ -62,8 +70,6 @@ void mtCreateToken(struct Token* token);
 // @param tokens an an arrray of struct Token(s).
 // @param tokenCount the length of struct Token* tokens.
 void mtCreateTokens(struct Token* tokens, size_t tokenCount);
-
-
 
 // @brief Removes all tokens in filterTokens from unFilteredTokens
 //
@@ -94,6 +100,11 @@ void mtPrintTokenType(struct Token token);
 //
 //@param tokens An array of tokens created with mtCreateTokens()
 void mtPrintTokenTypes(struct Token* tokens, size_t tokenCount);
+
+//@brief Prints all the tokens and their types
+//
+//@param tokens An array of tokens created with mtCreateTokens()
+void mtPrintTokens(struct Token* tokens, size_t tokenCount);
 
 //@brief Creates a token with a string literal then returns it.
 //

@@ -116,8 +116,10 @@ void mtPrintTokenString(struct Token token)
 
 void mtPrintTokenType(struct Token token)
 {
-    printf("%d", token.type);
+    printf("%s", tokenTypeStrings[token.type]);
 }
+
+
 
 void mtPrintTokenTypes(struct Token* tokens, size_t tokenCount)
 {
@@ -158,4 +160,26 @@ void mtGetTokenString(struct Token token, char* str, size_t stringSize)
         if (str[i] == '\n')
             str[i] = '\n';
     }
+}
+
+void mtPrintTokens(struct Token* tokens, size_t tokenCount)
+{
+    printf("Printing %zu tokens.\n", tokenCount);
+    for (size_t i = 0; i < tokenCount; i++)
+    {
+        if (tokens[i].size == 1)
+        {
+            char character = tokens[i].string[0];
+            if (character == '\n') {
+                printf("'\\n':[%s],\n", tokenTypeStrings[tokens[i].type]);
+                continue;
+            } else if (character == '\0') {
+                printf("'\\0':[%s]", tokenTypeStrings[tokens[i].type]);
+                continue;
+            }
+        }
+        
+        printf("'" mtTokenFmt "':[%s], ", mtTokenArgs(tokens[i]), tokenTypeStrings[tokens[i].type]);
+    }
+    printf("\n");
 }
