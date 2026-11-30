@@ -23,6 +23,7 @@ enum NodeType {
 
     NodeType_IsEqual,
     NodeType_IsNotEqual,
+    NodeType_String,
 
     NodeType_IfStatement,
     NodeType_FunctionDefinition,

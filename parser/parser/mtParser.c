@@ -33,7 +33,8 @@ void unexpectedTokenError(struct mtParserState state)
 *   statement   = identifier {assign} expression 
 *   expression  = {add | sub} term {add | sub} term 
 *   term        = factor  {mul | div} factor  
-*   factor      = number | identifier | "lparen" expression "rparen" | function_call
+*   factor      = number | identifier | "lparen" expression "rparen" | function_call | string
+*   string      = '"' letters/numbers '"' 
 *
 *   function_def    = "func" identifier "lparen" [params] "rparen" block "end"
 *   function_call   = identifier "lparen" [arguments] "rparen"
@@ -50,7 +51,6 @@ struct ASTNode* parseFactor(struct mtParserState* state)
 {
     struct Token token = mtParserGetToken(state);
     struct ASTNode* node = NULL;
-
     if (mtParserCheck(state, TokenType_DecimalLiteral) || mtParserCheck(state, TokenType_IntegerLiteral))
     {
         mtParserAdvance(state);
@@ -58,9 +58,10 @@ struct ASTNode* parseFactor(struct mtParserState* state)
         node->type = NodeType_Number; 
 
         return node;
-    } else if ( (node = parseFunctionCall(state)) )
-    {
+    } else if ( (node = parseFunctionCall(state)) ) {
         return node; 
+    } else if ( (node = parseString(state)) ) {
+        return node;
     }
     if (mtParserCheck(state, TokenType_Identifier)) // check for an identifier
     {
@@ -69,7 +70,6 @@ struct ASTNode* parseFactor(struct mtParserState* state)
         node->type = NodeType_Identifier;
         return node;
     }
-
     if (mtParserCheck(state, TokenType_LeftParentheses))
     {
         mtParserAdvance(state);
@@ -497,6 +497,45 @@ struct ASTNode* parseFunctionCall(struct mtParserState* state)
     mtASTAddChildNode(functionCall, arguments);
 
     return functionCall;
+}
+
+struct ASTNode* parseString(struct mtParserState* state)
+{
+    if (!mtParserCheck(state, TokenType_QuotationMark))
+        return NULL;
+
+    // advance past the quotation mark 
+    mtParserAdvance(state);
+
+    struct Token firstToken = mtParserGetToken(state);
+    char* str = firstToken.string;
+    int line = firstToken.line;
+    size_t len = 0;
+
+    while (!mtParserCheck(state, TokenType_QuotationMark))
+    {
+        len += mtParserGetToken(state).size;
+
+        if (mtParserCheck(state, TokenType_NullTerminator))
+        {
+            parserError(*state, "Unterminated string");
+            return NULL;
+        }
+        mtParserAdvance(state);
+    }
+    // advance past the last quotation mark
+    mtParserAdvance(state);
+
+    struct Token token;
+    token.string = str;
+    token.size = len;
+    token.line = line;
+    token.type = TokenType_String;
+
+    struct ASTNode* node = mtASTTokenCreateNode(token);
+    node->type = NodeType_String;
+
+    return node;
 }
 
 struct ASTNode* parseImport(struct mtParserState* state)

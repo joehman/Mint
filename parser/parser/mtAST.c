@@ -146,6 +146,7 @@ int mtPrintASTNodeType(struct ASTNode* node)
         check(NodeType_ParameterList, "Params")
         check(NodeType_ArgumentList, "Args")
         check(NodeType_Import, "Import")
+        check(NodeType_String, "String")
     }
 
     return mtFail;

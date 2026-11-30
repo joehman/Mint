@@ -37,6 +37,7 @@ struct TokenTypeRules
 
     const char leftParentheses;
     const char rightParentheses;
+    const char quotationMark;
 
     const char numbers[10];
     const char decimalSeparator; // separates the fractions, ex: in 5.5 the . is the decimalSeparator.

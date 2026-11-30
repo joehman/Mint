@@ -51,5 +51,6 @@ struct ASTNode* parseTerm(struct mtParserState* state);
 struct ASTNode* parseBlock(struct mtParserState* state);
 
 struct ASTNode* parseFunctionCall(struct mtParserState* state);
+struct ASTNode* parseString(struct mtParserState* state);
 
 #endif

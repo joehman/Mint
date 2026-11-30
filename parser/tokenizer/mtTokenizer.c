@@ -2,7 +2,6 @@
 #include "internal/mtTokenizer.h"
 #include "mtUtilities.h"
 
-#include <inttypes.h>
 
 struct Token* mtTokenize(char* str, struct TokenTypeRules rules, size_t* tokenCount)
 {
@@ -18,6 +17,7 @@ struct Token* mtTokenize(char* str, struct TokenTypeRules rules, size_t* tokenCo
         rules.leftParentheses,
         rules.rightParentheses,
         rules.commaChar,
+        rules.quotationMark,
 
         rules.endStatementChar,
         rules.separatorChar,
@@ -59,14 +59,16 @@ void mtTokenizerSetTokenType(struct Token* token, struct TokenTypeRules rules)
     {
 
 #define check(token, character, newType) \
-        if (((token)->string[0]) == (character)) \
-            (token)->type = newType; return;
-
+if (((token)->string[0]) == (character)) \
+{   \
+    (token)->type = newType; return; \
+}
         check(token, rules.endStatementChar,    TokenType_EndOfStatement    );
         check(token, rules.endOfFileChar,       TokenType_NullTerminator    );
         check(token, rules.commaChar,           TokenType_Comma             );
         check(token, rules.leftParentheses,     TokenType_LeftParentheses   );
         check(token, rules.rightParentheses,    TokenType_RightParentheses  );
+        check(token, rules.quotationMark,       TokenType_QuotationMark     );
         
         //check for the operators.
         check(token, rules.additionChar,        TokenType_OperatorAddition          )
@@ -80,15 +82,15 @@ void mtTokenizerSetTokenType(struct Token* token, struct TokenTypeRules rules)
     }
 
 #define cmptoken(token, keyword, newType) \
-    if (mtTokenCmp(*(token), mtCreateStringToken((keyword)))) { \
-        (token)->type = (newType); \
-        return; \
-    }
-
-    cmptoken(token, rules.functionKeyword, TokenType_FunctionKeyword);
-    cmptoken(token, rules.endKeyword, TokenType_EndKeyword);
-    cmptoken(token, rules.ifKeyword, TokenType_IfKeyword);
-    cmptoken(token, rules.importKeyword, TokenType_ImportKeyword);
+if (mtTokenCmp(*token, mtCreateStringToken(keyword)) == 0) \
+{ \
+    token->type = newType; \
+    return; \
+}
+    cmptoken(token, rules.functionKeyword,  TokenType_FunctionKeyword);
+    cmptoken(token, rules.endKeyword,       TokenType_EndKeyword);
+    cmptoken(token, rules.ifKeyword,        TokenType_IfKeyword);
+    cmptoken(token, rules.importKeyword,    TokenType_ImportKeyword);
 
     bool isIntegerLiteral = mtOnlyOfN(token->string, token->size, (char*)&rules.numbers[0], 10);
     if (isIntegerLiteral)
