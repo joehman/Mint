@@ -5,7 +5,6 @@
 int trackerCount = 0;  
 struct mtObject* trackerBuffer[512];
 
-
 void garbageCollectorFreeObjects()
 {
 #if 0
@@ -24,7 +23,6 @@ void garbageCollectorFreeObjects()
 // defined in mtObjectInternal.h
 int garbageCollectorTrackObject(struct mtObject* object)
 {
-
 #if 0
     if (trackerCount > mtArraySize(trackerBuffer))
         return mtFail;
@@ -56,6 +54,10 @@ void mtDeleteObject(struct mtObject* object)
         return;
 
     if (object->data)
+    {
+        if (object->type.destroy)
+            object->type.destroy(object->data);
         free(object->data);
+    }
     free(object);
 }
