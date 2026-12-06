@@ -31,10 +31,12 @@ bool mtNumberIsLesser   (void* a, void* b);
 
 char* numberStr(void* a);
 
-int mtInterpretInteger(struct Token* token);
-float mtInterpretDecimal(struct Token* token);
+int     mtInterpretInteger(struct Token* token);
+float   mtInterpretDecimal(struct Token* token);
+
 
 static const struct Type mtNumberType = {
+    .name = "Number",
     .size = sizeof(struct mtNumber),
 
     .set = &numberSet,

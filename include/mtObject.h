@@ -6,10 +6,12 @@
 #include <stdbool.h> // for bool
 
 struct Type {
+    const char* name;
     size_t size;
     
     // set a to b
     void (*set)(void*, void*);
+    void (*destroy)(void*);
 
     void* (*add)(void*, void*);
     void* (*sub)(void*, void*);
