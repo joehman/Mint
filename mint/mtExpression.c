@@ -7,6 +7,7 @@
 #include "mtScope.h"
 
 #include "mtNumberObject.h"
+#include "mtStringObject.h"
 
 #include <Mint.h>
 
@@ -76,6 +77,19 @@ struct mtObject* interpretDecimal(struct ASTNode* node)
     return NULL;
 }
 
+struct mtObject* interpretString(struct ASTNode* node)
+{
+    if (node->type != NodeType_String)
+        return NULL;
+    
+    struct mtObject* out = mtCreateObject(mtStringType);
+    
+    struct mtString str = mtInterpretString(node->token);
+    out->type.set(out->data, &str);
+   
+    return out;
+}
+
 struct mtObject* interpretIdentifier(struct ASTNode* node, struct mtScope* scope, bool* wasIdentifier)
 {
     *wasIdentifier = false;
@@ -105,6 +119,7 @@ struct mtObject* interpretLiterals(struct ASTNode* node, struct mtScope* scope)
     struct mtObject* out = NULL;
     Check(out, intepretInteger(node));
     Check(out, interpretDecimal(node));
+    Check(out, interpretString(node));
 
     return NULL;
 }
@@ -148,20 +163,51 @@ struct mtObject* interpretExpression(struct ASTNode* node, struct mtScope* scope
         return NULL;
     }
 
+    if (strcmp(left->type.name, right->type.name) != 0)
+    {
+        interpreterError(node, "Performing operations between types '%s' and '%s' is not supported.",
+                left->type.name, right->type.name);
+        return NULL;
+    }
+
     out = NULL;
     out = mtCreateObject(left->type);
     switch (node->token.type)
     {
         case TokenType_OperatorAddition:
+            if (!left->type.add)
+            {
+                interpreterError(node, "Addition is not supported between '%s' and '%s'", 
+                        left->type.name, right->type.name);
+                break;
+            }
             out->data = left->type.add(left->data, right->data); 
             break;
         case TokenType_OperatorSubtraction:
+            if (!left->type.sub)
+            {
+                interpreterError(node, "Subtraction is not supported between '%s' and '%s'", 
+                        left->type.name, right->type.name);
+                break;
+            }
             out->data = left->type.sub(left->data, right->data);
             break;
         case TokenType_OperatorMultiplication:
+            if (!left->type.mul)
+            {
+                interpreterError(node, "Multiplication is not supported between '%s' and '%s'", 
+                        left->type.name, right->type.name);
+                break;
+            }
             out->data = left->type.mul(left->data, right->data);
             break;
         case TokenType_OperatorDivision:
+            if (!left->type.div)
+            {
+                interpreterError(node, "Division is not supported between '%s' and '%s'", 
+                        left->type.name, right->type.name);
+                break;
+            }
             out->data = left->type.div(left->data, right->data);
             break;
         default:
