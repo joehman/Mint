@@ -9,9 +9,11 @@ struct mtObject* print(struct mtObject* arg)
 {
     if (!arg->type.str)
     {
+        printf("<%s>\n", arg->type.name);
         return NULL; 
     }
-    
+   
+
     char* str = arg->type.str(arg->data);
     if (!str)
         return NULL;
